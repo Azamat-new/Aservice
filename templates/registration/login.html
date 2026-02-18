@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Вход — Aservice{% endblock %}
+
+{% block content %}
+<div class="form-box">
+    <div class="page-header">
+        <h1>Вход</h1>
+        <p>Войдите в свой аккаунт</p>
+    </div>
+
+    <div class="card">
+        {% if form.errors %}
+        <div class="form-errors">
+            <p>Неверное имя пользователя или пароль.</p>
+        </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="id_username">Имя пользователя</label>
+                {{ form.username }}
+            </div>
+            <div class="form-group">
+                <label for="id_password">Пароль</label>
+                {{ form.password }}
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Войти</button>
+        </form>
+
+        <p style="text-align:center; margin-top:1rem; font-size:.9rem;">
+            Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

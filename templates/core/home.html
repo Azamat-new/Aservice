@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Aservice — маркетплейс бытовых услуг{% endblock %}
+
+{% block content %}
+<section style="text-align:center; padding:3rem 0 2rem;">
+    <h1 style="font-size:2.2rem; margin-bottom:.5rem;">Найдите мастера для любой задачи</h1>
+    <p style="color:var(--color-muted); font-size:1.1rem; max-width:600px; margin:0 auto;">
+        Aservice — маркетплейс бытовых услуг без звонков. Весь процесс от поиска до оплаты — внутри платформы.
+    </p>
+    <div style="margin-top:1.5rem; display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+        <a href="{% url 'category_list' %}" class="btn btn-primary">Выбрать услугу</a>
+        {% if not user.is_authenticated %}
+            <a href="{% url 'register' %}" class="btn btn-outline">Стать исполнителем</a>
+        {% endif %}
+    </div>
+</section>
+
+{% if categories %}
+<section>
+    <h2 style="margin-bottom:1rem;">Популярные категории</h2>
+    <div class="cards-grid">
+        {% for cat in categories %}
+        <a href="{% url 'service_list' cat.slug %}" style="text-decoration:none; color:inherit;">
+            <div class="card card-dark">
+                <div class="card-header">
+                    <span class="card-icon"><i data-lucide="{{ cat.icon|default:'wrench' }}" style="width:24px;height:24px;"></i></span>
+                    <span class="card-title">{{ cat.title }}</span>
+                </div>
+                <div class="card-body card-subtitle">
+                    {{ cat.services.count }} услуг{{ cat.services.count|pluralize:"а,и," }}
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section style="margin-top:3rem;">
+    <h2 style="margin-bottom:1rem;">Как это работает</h2>
+    <div class="cards-grid">
+        <div class="card" style="text-align:center;">
+            <div class="step-icon"><i data-lucide="search" style="width:32px;height:32px;color:var(--color-accent);"></i></div>
+            <h3 style="font-size:1rem; margin-bottom:.5rem;">1. Выберите услугу</h3>
+            <p style="font-size:.9rem; color:var(--color-muted);">Найдите нужную категорию и выберите мастера с лучшим рейтингом.</p>
+        </div>
+        <div class="card" style="text-align:center;">
+            <div class="step-icon"><i data-lucide="message-circle" style="width:32px;height:32px;color:var(--color-accent);"></i></div>
+            <h3 style="font-size:1rem; margin-bottom:.5rem;">2. Обсудите в чате</h3>
+            <p style="font-size:.9rem; color:var(--color-muted);">Все общение — внутри платформы. Без звонков и номеров телефонов.</p>
+        </div>
+        <div class="card" style="text-align:center;">
+            <div class="step-icon"><i data-lucide="shield-check" style="width:32px;height:32px;color:var(--color-accent);"></i></div>
+            <h3 style="font-size:1rem; margin-bottom:.5rem;">3. Оплатите безопасно</h3>
+            <p style="font-size:.9rem; color:var(--color-muted);">Оплата происходит только после выполнения работы.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

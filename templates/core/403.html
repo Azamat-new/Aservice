@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Нет доступа — Aservice{% endblock %}
+
+{% block content %}
+<div style="text-align:center; padding:3rem 0;">
+    <h1 style="font-size:3rem; color:var(--color-accent);">403</h1>
+    <p style="font-size:1.2rem; margin:.5rem 0;">У вас нет доступа к этой странице.</p>
+    <a href="{% url 'home' %}" class="btn btn-primary" style="margin-top:1rem;">На главную</a>
+</div>
+{% endblock %}

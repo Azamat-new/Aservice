@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ category.title }} — Aservice{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ category.title }}</h1>
+    <p><a href="{% url 'category_list' %}">Все категории</a> → {{ category.title }}</p>
+</div>
+
+<div class="cards-grid">
+    {% for service in services %}
+    <div class="card">
+        <div class="card-title">{{ service.title }}</div>
+        {% if service.description %}
+            <p class="card-body" style="margin:.5rem 0; color:var(--color-muted);">{{ service.description|truncatewords:20 }}</p>
+        {% endif %}
+        <div class="card-footer">
+            <span class="price">от {{ service.base_price|floatformat:0 }} ₽</span>
+            <a href="{% url 'executor_list' service.pk %}" class="btn btn-primary btn-sm">Мастера</a>
+        </div>
+    </div>
+    {% empty %}
+    <p style="color:var(--color-muted);">В этой категории пока нет услуг.</p>
+    {% endfor %}
+</div>
+{% endblock %}

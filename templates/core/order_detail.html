@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block title %}Заказ #{{ order.pk }} — Aservice{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Заказ #{{ order.pk }} <span class="badge {{ order.status|status_badge }}">{{ order.get_status_display }}</span></h1>
+    <p><a href="{% url 'order_list' %}">Мои заказы</a> → #{{ order.pk }}</p>
+</div>
+
+<div class="detail-row">
+    <div class="detail-main">
+        <!-- Order info -->
+        <div class="card" style="margin-bottom:1.5rem;">
+            <table class="info-table">
+                <tr>
+                    <td>Услуга</td>
+                    <td>{{ order.service.title }}</td>
+                </tr>
+                <tr>
+                    <td>Заказчик</td>
+                    <td><a href="{% url 'profile_detail' order.customer.pk %}">{{ order.customer.get_full_name|default:order.customer.username }}</a></td>
+                </tr>
+                <tr>
+                    <td>Исполнитель</td>
+                    <td><a href="{% url 'profile_detail' order.executor.pk %}">{{ order.executor.get_full_name|default:order.executor.username }}</a></td>
+                </tr>
+                <tr>
+                    <td>Цена</td>
+                    <td class="price">{{ order.price|floatformat:0 }} ₽</td>
+                </tr>
+                <tr>
+                    <td>Создан</td>
+                    <td>{{ order.created_at|date:"d.m.Y H:i" }}</td>
+                </tr>
+            </table>
+
+            <!-- Actions -->
+            <div style="margin-top:1rem; display:flex; gap:.5rem; flex-wrap:wrap;">
+                {% if request.user == order.executor and order.status == 'pending' %}
+                    <form method="post" action="{% url 'order_action' order.pk 'accept' %}">
+                        {% csrf_token %}
+                        <button class="btn btn-primary">Принять заказ</button>
+                    </form>
+                {% endif %}
+
+                {% if request.user == order.executor and order.status == 'in_progress' %}
+                    <form method="post" action="{% url 'order_action' order.pk 'complete' %}">
+                        {% csrf_token %}
+                        <button class="btn btn-primary">Отметить выполненным</button>
+                    </form>
+                {% endif %}
+
+                {% if request.user == order.customer and order.status == 'completed' %}
+                    <form method="post" action="{% url 'order_action' order.pk 'pay' %}">
+                        {% csrf_token %}
+                        <button class="btn btn-primary">Оплатить ({{ order.price|floatformat:0 }} ₽)</button>
+                    </form>
+                {% endif %}
+
+                {% if order.status == 'pending' or order.status == 'in_progress' %}
+                    <form method="post" action="{% url 'order_action' order.pk 'cancel' %}">
+                        {% csrf_token %}
+                        <button class="btn btn-danger btn-sm">Отменить</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Chat -->
+        {% if order.status != 'canceled' %}
+        <h3 style="margin-bottom:.75rem;">Чат</h3>
+        <div class="chat-container">
+            <div class="chat-messages" id="chat-messages"></div>
+            <div class="phone-warning" id="phone-warning">
+                Обмен номерами телефонов запрещён на платформе. Всё общение должно проходить в чате.
+            </div>
+            {% if order.status != 'paid' %}
+            <form class="chat-form" id="chat-form">
+                {% csrf_token %}
+                <input type="text" name="text" id="chat-input" placeholder="Введите сообщение…" autocomplete="off">
+                <button type="submit" class="btn btn-primary">Отправить</button>
+            </form>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="detail-sidebar">
+        <!-- Review section -->
+        {% if has_review %}
+        <div class="card" style="margin-bottom:1rem;">
+            <h3 style="margin-bottom:.5rem;">Отзыв</h3>
+            <p>{{ order.review.score|stars }}</p>
+            {% if order.review.comment %}
+                <p style="margin-top:.5rem; font-size:.9rem;">{{ order.review.comment }}</p>
+            {% endif %}
+        </div>
+        {% elif review_form %}
+        <div class="card">
+            <h3 style="margin-bottom:.75rem;">Оставить отзыв</h3>
+            <form method="post" action="{% url 'order_review' order.pk %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Оценка</label>
+                    <div style="display:flex; gap:.5rem; font-size:1.5rem; margin-top:.25rem;">
+                        {% for radio in review_form.score %}
+                            <label style="cursor:pointer;" title="{{ radio.choice_label }}">
+                                {{ radio.tag }}<span style="color:#E8A317;">★</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="id_comment">Комментарий</label>
+                    {{ review_form.comment }}
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Отправить отзыв</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if order.status != 'canceled' %}
+<script>
+const ORDER_ID = {{ order.pk }};
+const CURRENT_USER_ID = {{ request.user.pk }};
+</script>
+<script src="/static/js/chat.js"></script>
+{% endif %}
+{% endblock %}

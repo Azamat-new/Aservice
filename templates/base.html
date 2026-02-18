@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Aservice{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="container">
+        <a href="{% url 'home' %}" class="navbar-brand">Aservice</a>
+        <ul class="navbar-nav">
+            <li><a href="{% url 'category_list' %}">Услуги</a></li>
+            {% if user.is_authenticated %}
+                <li><a href="{% url 'order_list' %}">Мои заказы</a></li>
+                <li><a href="{% url 'profile_detail' user.pk %}">Профиль</a></li>
+                <li><a href="{% url 'topup_balance' %}" class="nav-balance">{{ user.profile.virtual_balance|floatformat:0 }} ₽</a></li>
+                <li><a href="{% url 'logout' %}">Выйти</a></li>
+            {% else %}
+                <li><a href="{% url 'login' %}">Войти</a></li>
+                <li><a href="{% url 'register' %}" class="btn btn-primary btn-sm">Регистрация</a></li>
+            {% endif %}
+        </ul>
+    </div>
+</nav>
+
+<main>
+    <div class="container">
+        {% if messages %}
+            {% for msg in messages %}
+                <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+<footer>
+    <div class="container">
+        &copy; 2026 Aservice — маркетплейс бытовых услуг
+    </div>
+</footer>
+
+{% block extra_js %}{% endblock %}
+<script>lucide.createIcons();</script>
+</body>
+</html>

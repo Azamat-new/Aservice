@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block title %}{{ profile_user }} — Aservice{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Профиль</h1>
+</div>
+
+<div class="detail-row">
+    <div class="detail-main">
+        <div class="card">
+            <div style="display:flex; gap:1.5rem; align-items:flex-start;">
+                {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" class="avatar avatar-lg" alt="Аватар">
+                {% else %}
+                    <div class="avatar avatar-lg avatar-placeholder">
+                        {{ profile_user.username|first|upper }}
+                    </div>
+                {% endif %}
+                <div style="flex:1;">
+                    <h2 style="margin-bottom:.25rem;">
+                        {{ profile_user.get_full_name|default:profile_user.username }}
+                    </h2>
+                    <p class="card-subtitle">
+                        {{ profile.get_role_display }}
+                        {% if profile.role == 'executor' %}
+                            {% if profile.is_verified %}
+                                <span class="badge badge-verified">Верифицирован</span>
+                            {% else %}
+                                <span class="badge badge-unverified">Ожидает верификации</span>
+                            {% endif %}
+                        {% endif %}
+                    </p>
+                    {% if profile.role == 'executor' %}
+                        <p style="margin-top:.5rem;">{{ profile.rating|stars }} ({{ profile.rating }})</p>
+                    {% endif %}
+                    {% if profile.bio %}
+                        <p style="margin-top:.75rem;">{{ profile.bio }}</p>
+                    {% endif %}
+                    {% if request.user == profile_user %}
+                        <a href="{% url 'profile_edit' %}" class="btn btn-outline btn-sm" style="margin-top:1rem;">Редактировать</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if executor_services %}
+        <h3 style="margin:1.5rem 0 1rem;">Услуги</h3>
+        <div class="cards-grid">
+            {% for es in executor_services %}
+            <div class="card">
+                <div class="card-title">{{ es.service.title }}</div>
+                <div class="card-subtitle">{{ es.service.category.title }}</div>
+                <div class="card-footer">
+                    <span class="price">{{ es.personal_price|floatformat:0 }} ₽</span>
+                    {% if request.user.is_authenticated and request.user != profile_user %}
+                        <a href="{% url 'create_order' es.pk %}" class="btn btn-primary btn-sm">Заказать</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="detail-sidebar">
+        {% if reviews %}
+        <h3 style="margin-bottom:1rem;">Отзывы</h3>
+        {% for review in reviews %}
+        <div class="card" style="margin-bottom:.75rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.25rem;">
+                <strong>{{ review.order.customer.get_full_name|default:review.order.customer.username }}</strong>
+                <span>{{ review.score|stars }}</span>
+            </div>
+            {% if review.comment %}
+                <p style="font-size:.9rem; color:var(--color-muted);">{{ review.comment }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

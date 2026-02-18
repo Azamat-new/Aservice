@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Пополнение баланса — Aservice{% endblock %}
+
+{% block content %}
+<div class="form-box">
+    <div class="page-header">
+        <h1>Пополнение баланса</h1>
+        <p>Текущий баланс: <strong>{{ request.user.profile.virtual_balance|floatformat:0 }} ₽</strong></p>
+    </div>
+
+    <div class="card">
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="id_amount">{{ form.amount.label }}</label>
+                {{ form.amount }}
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Пополнить</button>
+        </form>
+        <p style="text-align:center; margin-top:1rem; font-size:.8rem; color:var(--color-muted);">
+            Это имитация оплаты для MVP. Реальные деньги не списываются.
+        </p>
+    </div>
+</div>
+{% endblock %}

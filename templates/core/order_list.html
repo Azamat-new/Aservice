@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block title %}Мои заказы — Aservice{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Мои заказы</h1>
+</div>
+
+<div style="margin-bottom:1.5rem; display:flex; gap:.5rem; flex-wrap:wrap;">
+    <a href="{% url 'order_list' %}" class="btn btn-sm {% if not current_status %}btn-primary{% else %}btn-outline{% endif %}">Все</a>
+    {% for val, label in status_choices %}
+        <a href="?status={{ val }}" class="btn btn-sm {% if current_status == val %}btn-primary{% else %}btn-outline{% endif %}">{{ label }}</a>
+    {% endfor %}
+</div>
+
+<div class="cards-grid">
+    {% for order in orders %}
+    <a href="{% url 'order_detail' order.pk %}" style="text-decoration:none; color:inherit;">
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:.5rem;">
+                <span class="card-title">Заказ #{{ order.pk }}</span>
+                <span class="badge {{ order.status|status_badge }}">{{ order.get_status_display }}</span>
+            </div>
+            <p style="font-size:.9rem; margin-bottom:.25rem;"><strong>Услуга:</strong> {{ order.service.title }}</p>
+            {% if request.user == order.customer %}
+                <p style="font-size:.9rem; color:var(--color-muted);">Исполнитель: {{ order.executor.get_full_name|default:order.executor.username }}</p>
+            {% else %}
+                <p style="font-size:.9rem; color:var(--color-muted);">Заказчик: {{ order.customer.get_full_name|default:order.customer.username }}</p>
+            {% endif %}
+            <div class="card-footer">
+                <span class="price">{{ order.price|floatformat:0 }} ₽</span>
+                <span style="font-size:.8rem; color:var(--color-muted);">{{ order.created_at|date:"d.m.Y" }}</span>
+            </div>
+        </div>
+    </a>
+    {% empty %}
+    <p style="color:var(--color-muted);">У вас пока нет заказов.</p>
+    {% endfor %}
+</div>
+{% endblock %}

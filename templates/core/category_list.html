@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Категории услуг — Aservice{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Категории услуг</h1>
+    <p>Выберите категорию, чтобы найти нужного мастера</p>
+</div>
+
+<div class="cards-grid">
+    {% for cat in categories %}
+    <a href="{% url 'service_list' cat.slug %}" style="text-decoration:none; color:inherit;">
+        <div class="card card-dark">
+            <div class="card-header">
+                <span class="card-icon"><i data-lucide="{{ cat.icon|default:'wrench' }}" style="width:24px;height:24px;"></i></span>
+                <div>
+                    <div class="card-title">{{ cat.title }}</div>
+                    <div class="card-subtitle">{{ cat.services.count }} услуг</div>
+                </div>
+            </div>
+        </div>
+    </a>
+    {% empty %}
+    <p style="color:var(--color-muted);">Категории пока не добавлены.</p>
+    {% endfor %}
+</div>
+{% endblock %}

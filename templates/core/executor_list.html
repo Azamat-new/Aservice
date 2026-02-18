@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block title %}Мастера: {{ service.title }} — Aservice{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Мастера: {{ service.title }}</h1>
+    <p><a href="{% url 'category_list' %}">Категории</a> → <a href="{% url 'service_list' service.category.slug %}">{{ service.category.title }}</a> → {{ service.title }}</p>
+</div>
+
+<div style="margin-bottom:1.5rem; display:flex; gap:.5rem; flex-wrap:wrap;">
+    <a href="?sort=price_asc" class="btn btn-sm {% if request.GET.sort == 'price_asc' %}btn-primary{% else %}btn-outline{% endif %}">Дешевле</a>
+    <a href="?sort=price_desc" class="btn btn-sm {% if request.GET.sort == 'price_desc' %}btn-primary{% else %}btn-outline{% endif %}">Дороже</a>
+    <a href="?" class="btn btn-sm btn-outline">Сбросить</a>
+</div>
+
+<div class="cards-grid">
+    {% for es in executor_services %}
+    <div class="card">
+        <div class="card-header">
+            {% if es.executor.profile.avatar %}
+                <img src="{{ es.executor.profile.avatar.url }}" class="avatar" alt="Аватар">
+            {% else %}
+                <div class="avatar avatar-placeholder">{{ es.executor.username|first|upper }}</div>
+            {% endif %}
+            <div>
+                <a href="{% url 'profile_detail' es.executor.pk %}" class="card-title" style="color:var(--color-main);">
+                    {{ es.executor.get_full_name|default:es.executor.username }}
+                </a>
+                <div>{{ es.executor.profile.rating|stars }} ({{ es.executor.profile.rating }})</div>
+            </div>
+        </div>
+        {% if es.executor.profile.bio %}
+            <p class="card-body" style="color:var(--color-muted); margin-bottom:.75rem;">{{ es.executor.profile.bio|truncatewords:15 }}</p>
+        {% endif %}
+        <div class="card-footer">
+            <span class="price">{{ es.personal_price|floatformat:0 }} ₽</span>
+            {% if user.is_authenticated %}
+                <a href="{% url 'create_order' es.pk %}" class="btn btn-primary btn-sm">Заказать</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-outline btn-sm">Войти</a>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <p style="color:var(--color-muted);">Пока нет верифицированных мастеров для этой услуги.</p>
+    {% endfor %}
+</div>
+{% endblock %}
